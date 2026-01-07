@@ -1,0 +1,27 @@
+@'
+{% extends "base.html" %}
+
+{% block title %}Удалить клиента - CRM{% endblock %}
+{% block header %}Удаление клиента{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <h4>Вы уверены, что хотите удалить клиента?</h4>
+        <div class="alert alert-danger">
+            <p><strong>{{ client.lead.full_name }}</strong></p>
+            <p>Контракт: {{ client.contract.name }}</p>
+            <p>Статус: {{ client.get_status_display }}</p>
+        </div>
+
+        <p class="text-danger"><strong>Внимание!</strong> Это действие нельзя отменить.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Да, удалить</button>
+            <a href="/clients/{{ client.id }}/" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+'@ | Out-File -FilePath templates\clients\client_confirm_delete.html -Encoding UTF8

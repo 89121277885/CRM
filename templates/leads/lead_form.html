@@ -1,0 +1,61 @@
+@'
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}Изменить лида{% else %}Создать лида{% endif %} - CRM{% endblock %}
+{% block header %}{% if form.instance.pk %}Изменить лида{% else %}Создать лида{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Ф.И.О.</label>
+                    <input type="text" name="full_name" class="form-control" value="{{ form.full_name.value|default:'' }}" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Телефон</label>
+                    <input type="tel" name="phone" class="form-control" value="{{ form.phone.value|default:'' }}" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" value="{{ form.email.value|default:'' }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Рекламная кампания</label>
+                <select name="campaign" class="form-select">
+                    <option value="">Выберите кампанию</option>
+                    {% for campaign in campaigns %}
+                    <option value="{{ campaign.id }}" {% if form.campaign.value == campaign.id %}selected{% endif %}>
+                        {{ campaign.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Статус</label>
+                <select name="status" class="form-select" required>
+                    <option value="new" {% if form.status.value == "new" %}selected{% endif %}>Новый</option>
+                    <option value="contacted" {% if form.status.value == "contacted" %}selected{% endif %}>Связались</option>
+                    <option value="qualified" {% if form.status.value == "qualified" %}selected{% endif %}>Квалифицирован</option>
+                    <option value="converted" {% if form.status.value == "converted" %}selected{% endif %}>Конвертирован</option>
+                    <option value="lost" {% if form.status.value == "lost" %}selected{% endif %}>Потерян</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                {% if form.instance.pk %}Сохранить{% else %}Создать{% endif %}
+            </button>
+            <a href="/leads/" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+'@ | Out-File -FilePath templates\leads\lead_form.html -Encoding UTF8

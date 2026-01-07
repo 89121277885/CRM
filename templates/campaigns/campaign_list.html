@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Рекламные кампании - CRM{% endblock %}
+{% block header %}Рекламные кампании{% endblock %}
+
+{% block actions %}
+    <a href="/campaigns/create/" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Добавить кампанию
+    </a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        {% if campaigns %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Услуга</th>
+                        <th>Канал</th>
+                        <th>Бюджет</th>
+                        <th>Период</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for campaign in campaigns %}
+                    <tr>
+                        <td>
+                            <a href="/campaigns/{{ campaign.id }}/">
+                                <strong>{{ campaign.name }}</strong>
+                            </a>
+                        </td>
+                        <td>
+                            {% if campaign.service %}
+                            <a href="/services/{{ campaign.service.id }}/">{{ campaign.service.name }}</a>
+                            {% else %}
+                            <span class="text-muted">Не указана</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if campaign.channel == 'social' %}
+                                <span class="badge bg-channel-social">{{ campaign.get_channel_display }}</span>
+                            {% elif campaign.channel == 'email' %}
+                                <span class="badge bg-channel-email">{{ campaign.get_channel_display }}</span>
+                            {% elif campaign.channel == 'seo' %}
+                                <span class="badge bg-channel-seo">{{ campaign.get_channel_display }}</span>
+                            {% elif campaign.channel == 'context' %}
+                                <span class="badge bg-channel-context">{{ campaign.get_channel_display }}</span>
+                            {% elif campaign.channel == 'offline' %}
+                                <span class="badge bg-channel-offline">{{ campaign.get_channel_display }}</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ campaign.get_channel_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ campaign.budget|floatformat:2 }} руб.</td>
+                        <td>{{ campaign.start_date|date:"d.m.Y" }} - {{ campaign.end_date|date:"d.m.Y" }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="/campaigns/{{ campaign.id }}/" class="btn btn-outline-info" title="Просмотр">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="/campaigns/{{ campaign.id }}/update/" class="btn btn-outline-warning" title="Изменить">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="/campaigns/{{ campaign.id }}/delete/" class="btn btn-outline-danger" title="Удалить">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Легенда каналов -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-info-circle"></i> Легенда каналов продвижения</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="mb-1"><span class="badge bg-channel-social me-2">Социальные сети</span></p>
+                        <p class="mb-1"><span class="badge bg-channel-email me-2">Email-рассылка</span></p>
+                        <p class="mb-1"><span class="badge bg-channel-seo me-2">SEO</span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-1"><span class="badge bg-channel-context me-2">Контекстная реклама</span></p>
+                        <p class="mb-1"><span class="badge bg-channel-offline me-2">Офлайн-реклама</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <h5>Рекламные кампании не найдены</h5>
+            <p>Начните с добавления первой кампании.</p>
+            <a href="/campaigns/create/" class="btn btn-primary">Добавить кампанию</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+@'
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}Изменить кампанию{% else %}Создать кампанию{% endif %} - CRM{% endblock %}
+{% block header %}{% if form.instance.pk %}Изменить кампанию{% else %}Создать кампанию{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Название кампании</label>
+                <input type="text" name="name" class="form-control" value="{{ form.name.value|default:'' }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Услуга</label>
+                <select name="service" class="form-select" required>
+                    <option value="">Выберите услугу</option>
+                    {% for service in services %}
+                    <option value="{{ service.id }}" {% if form.service.value == service.id %}selected{% endif %}>
+                        {{ service.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Канал продвижения</label>
+                <select name="channel" class="form-select" required>
+                    <option value="">Выберите канал</option>
+                    <option value="social" {% if form.channel.value == "social" %}selected{% endif %}>Социальные сети</option>
+                    <option value="email" {% if form.channel.value == "email" %}selected{% endif %}>Email-рассылка</option>
+                    <option value="seo" {% if form.channel.value == "seo" %}selected{% endif %}>SEO</option>
+                    <option value="context" {% if form.channel.value == "context" %}selected{% endif %}>Контекстная реклама</option>
+                    <option value="offline" {% if form.channel.value == "offline" %}selected{% endif %}>Офлайн-реклама</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Бюджет</label>
+                <input type="number" name="budget" class="form-control" step="0.01" value="{{ form.budget.value|default:'' }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Дата начала</label>
+                <input type="date" name="start_date" class="form-control" value="{{ form.start_date.value|default:'' }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Дата окончания</label>
+                <input type="date" name="end_date" class="form-control" value="{{ form.end_date.value|default:'' }}" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                {% if form.instance.pk %}Сохранить{% else %}Создать{% endif %}
+            </button>
+            <a href="/campaigns/" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+'@ | Out-File -FilePath templates\campaigns\campaign_form.html -Encoding UTF8

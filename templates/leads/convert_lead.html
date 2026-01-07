@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Перевести лида в клиента - CRM{% endblock %}
+{% block header %}Перевод лида в клиента{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <h4>Вы уверены, что хотите перевести лида в клиента?</h4>
+
+        <div class="alert alert-success">
+            <h5>Информация о лиде:</h5>
+            <p><strong>Ф.И.О.:</strong> {{ lead.full_name }}</p>
+            <p><strong>Телефон:</strong> {{ lead.phone }}</p>
+            <p><strong>Email:</strong> {{ lead.email }}</p>
+            <p><strong>Кампания:</strong> {{ lead.campaign.name|default:"Не указана" }}</p>
+            <p><strong>Текущий статус:</strong> {{ lead.get_status_display }}</p>
+        </div>
+
+        <h5>Будет создан:</h5>
+        <ul>
+            <li>Новый контракт для лида</li>
+            <li>Запись активного клиента</li>
+            <li>Статус лида изменится на "Конвертирован"</li>
+        </ul>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">Название контракта:</label>
+                <input type="text" name="contract_name" class="form-control"
+                       value="Контракт для {{ lead.full_name }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Сумма контракта (руб.):</label>
+                <input type="number" name="amount" class="form-control"
+                       value="{{ default_amount }}" step="0.01" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Период действия (дней):</label>
+                <input type="number" name="period_days" class="form-control" value="365" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Примечания:</label>
+                <textarea name="notes" class="form-control" rows="3">Создан из лида {{ lead.full_name }}</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-check-circle"></i> Перевести в клиенты
+            </button>
+            <a href="/leads/{{ lead.id }}/" class="btn btn-secondary">
+                <i class="bi bi-x-circle"></i> Отмена
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+<!-- templates/users/profile.html -->
+{% extends 'base.html' %}
+
+{% block title %}Профиль - CRM{% endblock %}
+{% block header %}Мой профиль{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <h5>Пользователь: {{ user.username }}</h5>
+        <p>Email: {{ user.email }}</p>
+        <p>Имя: {{ user.first_name }} {{ user.last_name }}</p>
+        <p>Дата регистрации: {{ user.date_joined }}</p>
+    </div>
+</div>
+{% endblock %}

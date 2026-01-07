@@ -1,0 +1,57 @@
+@'
+{% extends "base.html" %}
+
+{% block title %}Клиент {{ client.lead.full_name }} - CRM{% endblock %}
+{% block header %}Клиент: {{ client.lead.full_name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <h4>Информация о клиенте</h4>
+        <table class="table">
+            <tr>
+                <th width="200">Клиент:</th>
+                <td>
+                    <a href="/leads/{{ client.lead.id }}/">{{ client.lead.full_name }}</a><br>
+                    {{ client.lead.phone }}<br>
+                    {{ client.lead.email }}
+                </td>
+            </tr>
+            <tr>
+                <th>Контракт:</th>
+                <td>
+                    <a href="/contracts/{{ client.contract.id }}/">{{ client.contract.name }}</a><br>
+                    Сумма: {{ client.contract.amount }} руб.
+                </td>
+            </tr>
+            <tr>
+                <th>Статус:</th>
+                <td>
+                    <span class="badge bg-{% if client.status == 'active' %}success{% elif client.status == 'inactive' %}secondary{% else %}warning{% endif %}">
+                        {{ client.get_status_display }}
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <th>Примечания:</th>
+                <td>{{ client.notes|default:"Нет примечаний" }}</td>
+            </tr>
+            <tr>
+                <th>Дата создания:</th>
+                <td>{{ client.created_at|date:"d.m.Y H:i" }}</td>
+            </tr>
+            <tr>
+                <th>Дата обновления:</th>
+                <td>{{ client.updated_at|date:"d.m.Y H:i" }}</td>
+            </tr>
+        </table>
+
+        <div class="mt-4">
+            <a href="/clients/" class="btn btn-secondary">Назад к списку</a>
+            <a href="/clients/{{ client.id }}/update/" class="btn btn-warning">Изменить</a>
+            <a href="/clients/{{ client.id }}/delete/" class="btn btn-danger">Удалить</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+'@ | Out-File -FilePath templates\clients\client_detail.html -Encoding UTF8

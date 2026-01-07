@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Дашборд - CRM{% endblock %}
+{% block header %}Дашборд{% endblock %}
+
+{% block content %}
+<!-- Статистика -->
+<div class="row mb-4">
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h6 class="card-title">Всего лидов</h6>
+                <h2 class="card-text">{{ total_leads }}</h2>
+                <small>+{{ today_leads }} сегодня</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h6 class="card-title">Контракты</h6>
+                <h2 class="card-text">{{ total_contracts }}</h2>
+                <small>{{ month_revenue|floatformat:0 }} руб. за месяц</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h6 class="card-title">Активные клиенты</h6>
+                <h2 class="card-text">{{ active_clients }}</h2>
+                <small>из {{ total_clients }} всего</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body">
+                <h6 class="card-title">Кампании</h6>
+                <h2 class="card-text">{{ total_campaigns }}</h2>
+                <small>{{ active_campaigns|length }} активных</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Последние лиды -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-person-plus"></i> Последние лиды</h6>
+            </div>
+            <div class="card-body">
+                {% if recent_leads %}
+                <div class="list-group">
+                    {% for lead in recent_leads %}
+                    <a href="/leads/{{ lead.id }}/" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ lead.full_name }}</h6>
+                            <small>{{ lead.created_at|timesince }} назад</small>
+                        </div>
+                        <p class="mb-1">{{ lead.phone }} • {{ lead.email }}</p>
+                        <small>
+                            <span class="badge bg-{% if lead.status == 'new' %}secondary{% elif lead.status == 'contacted' %}info{% elif lead.status == 'qualified' %}warning{% elif lead.status == 'converted' %}success{% else %}danger{% endif %}">
+                                {{ lead.get_status_display }}
+                            </span>
+                            {% if lead.campaign %}
+                            <span class="badge bg-info ms-1">{{ lead.campaign.name|truncatechars:20 }}</span>
+                            {% endif %}
+                        </small>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">Лиды не найдены</p>
+                {% endif %}
+                <div class="mt-3">
+                    <a href="/leads/" class="btn btn-sm btn-outline-primary">Все лиды</a>
+                    <a href="/leads/create/" class="btn btn-sm btn-primary">Добавить лида</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Последние контракты -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-file-text"></i> Последние контракты</h6>
+            </div>
+            <div class="card-body">
+                {% if recent_contracts %}
+                <div class="list-group">
+                    {% for contract in recent_contracts %}
+                    <a href="/contracts/{{ contract.id }}/" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ contract.name|truncatechars:30 }}</h6>
+                            <strong>{{ contract.amount|floatformat:0 }} руб.</strong>
+                        </div>
+                        <p class="mb-1">{{ contract.lead.full_name }} • {{ contract.service.name }}</p>
+                        <small>
+                            {{ contract.sign_date|date:"d.m.Y" }} - {{ contract.end_date|date:"d.m.Y" }}
+                            {% if contract.client %}
+                            <span class="badge bg-success ms-1">С клиентом</span>
+                            {% else %}
+                            <span class="badge bg-warning ms-1">Без клиента</span>
+                            {% endif %}
+                        </small>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">Контракты не найдены</p>
+                {% endif %}
+                <div class="mt-3">
+                    <a href="/contracts/" class="btn btn-sm btn-outline-primary">Все контракты</a>
+                    <a href="/contracts/create/" class="btn btn-sm btn-primary">Добавить контракт</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Активные кампании -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-megaphone"></i> Активные кампании</h6>
+            </div>
+            <div class="card-body">
+                {% if active_campaigns %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Название</th>
+                                <th>Услуга</th>
+                                <th>Канал</th>
+                                <th>Бюджет</th>
+                                <th>Осталось дней</th>
+                                <th>Лиды</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for campaign in active_campaigns %}
+                            <tr>
+                                <td><a href="/campaigns/{{ campaign.id }}/">{{ campaign.name }}</a></td>
+                                <td>{{ campaign.service.name }}</td>
+                                <td>
+                                    <span class="badge bg-primary">{{ campaign.get_channel_display }}</span>
+                                </td>
+                                <td>{{ campaign.budget|floatformat:0 }} руб.</td>
+                                <td>
+                                    {% with campaign.end_date|timeuntil:today as days_left %}
+                                    <span class="badge {% if days_left.days < 7 %}bg-danger{% else %}bg-warning{% endif %}">
+                                        {{ days_left.days }} дней
+                                    </span>
+                                    {% endwith %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{ campaign.leads.count }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">Активные кампании не найдены</p>
+                {% endif %}
+                <div class="mt-3">
+                    <a href="/campaigns/" class="btn btn-sm btn-outline-primary">Все кампании</a>
+                    <a href="/campaigns/create/" class="btn btn-sm btn-primary">Добавить кампанию</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

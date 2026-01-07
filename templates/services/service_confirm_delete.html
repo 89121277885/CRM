@@ -1,0 +1,23 @@
+# Создай файл templates/services/service_confirm_delete.html
+@'
+{% extends "base.html" %}
+
+{% block title %}Удалить услугу - CRM{% endblock %}
+{% block header %}Удаление услуги{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <h4>Вы уверены, что хотите удалить услугу?</h4>
+        <p><strong>{{ service.name }}</strong></p>
+        <p>{{ service.description|truncatewords:10 }}</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Да, удалить</button>
+            <a href="/services/{{ service.id }}/" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+'@ | Out-File -FilePath "D:\PycharmProjects\pythonCRM+\templates\services\service_confirm_delete.html" -Encoding UTF8

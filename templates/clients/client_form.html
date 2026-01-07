@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}Изменить клиента{% else %}Создать клиента{% endif %} - CRM{% endblock %}
+{% block header %}{% if form.instance.pk %}Изменить клиента{% else %}Создать клиента{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Потенциальный клиент *</label>
+                <select name="lead" class="form-select" required id="lead-select">
+                    <option value="">Выберите лида</option>
+                    {% for lead in leads %}
+                    <option value="{{ lead.id }}"
+                            {% if form.lead.value|stringformat:"s" == lead.id|stringformat:"s" or form.lead.initial.id == lead.id %}selected{% endif %}>
+                        {{ lead.full_name }} ({{ lead.email }}) - {{ lead.get_status_display }}
+                    </option>
+                    {% empty %}
+                    <option value="">Нет доступных лидов</option>
+                    {% endfor %}
+                </select>
+                <small class="form-text text-muted">
+                    Показываются только лиды без клиентов и с подходящим статусом (Новый, Связались, Квалифицирован)
+                </small>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Контракт *</label>
+                <select name="contract" class="form-select" required id="contract-select">
+                    <option value="">Выберите контракт</option>
+                    {% for contract in contracts %}
+                    <option value="{{ contract.id }}"
+                            {% if form.contract.value|stringformat:"s" == contract.id|stringformat:"s" %}selected{% endif %}>
+                        {{ contract.name }} - {{ contract.amount }} руб. ({{ contract.lead.full_name }})
+                    </option>
+                    {% empty %}
+                    <option value="">Нет доступных контрактов</option>
+                    {% endfor %}
+                </select>
+                <small class="form-text text-muted">
+                    Контракты без привязанных клиентов
+                </small>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Статус *</label>
+                <select name="status" class="form-select" required>
+                    <option value="active" {% if form.status.value == "active" %}selected{% endif %}>Активный</option>
+                    <option value="inactive" {% if form.status.value == "inactive" %}selected{% endif %}>Неактивный</option>
+                    <option value="suspended" {% if form.status.value == "suspended" %}selected{% endif %}>Приостановлен</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Примечания</label>
+                <textarea name="notes" class="form-control" rows="3">{{ form.notes.value|default:'' }}</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="submit-btn">
+                {% if form.instance.pk %}Сохранить{% else %}Создать{% endif %}
+            </button>
+            <a href="/clients/" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const leadSelect = document.getElementById('lead-select');
+    const contractSelect = document.getElementById('contract-select');
+    const submitBtn = document.getElementById('submit-btn');
+
+    // Проверяем наличие доступных лидов
+    if (leadSelect.options.length <= 1) { // только опция "Выберите лида"
+        leadSelect.disabled = true;
+        contractSelect.disabled = true;
+        submitBtn.disabled = true;
+        alert('Нет доступных лидов для создания клиента. Все лиды уже стали клиентами или имеют неподходящий статус.');
+    }
+
+    // Фильтрация контрактов при выборе лида
+    leadSelect.addEventListener('change', function() {
+        const leadId = this.value;
+
+        if (leadId) {
+            // Можно добавить AJAX для динамической загрузки контрактов
+            // Пока просто разблокируем поле
+            contractSelect.disabled = false;
+        } else {
+            contractSelect.disabled = true;
+        }
+    });
+});
+</script>
+{% endblock %}

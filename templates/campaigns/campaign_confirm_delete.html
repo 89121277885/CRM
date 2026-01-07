@@ -1,0 +1,28 @@
+@'
+{% extends "base.html" %}
+
+{% block title %}Удалить кампанию - CRM{% endblock %}
+{% block header %}Удаление кампании{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <h4>Вы уверены, что хотите удалить кампанию?</h4>
+        <div class="alert alert-danger">
+            <p><strong>{{ campaign.name }}</strong></p>
+            <p>Услуга: {{ campaign.service.name }}</p>
+            <p>Бюджет: {{ campaign.budget }} руб.</p>
+            <p>Период: {{ campaign.start_date|date:"d.m.Y" }} - {{ campaign.end_date|date:"d.m.Y" }}</p>
+        </div>
+
+        <p class="text-danger"><strong>Внимание!</strong> Это действие нельзя отменить.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Да, удалить</button>
+            <a href="/campaigns/{{ campaign.id }}/" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+'@ | Out-File -FilePath templates\campaigns\campaign_confirm_delete.html -Encoding UTF8

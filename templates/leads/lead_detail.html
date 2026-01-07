@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}{{ lead.full_name }} - CRM{% endblock %}
+{% block header %}{{ lead.full_name }}{% endblock %}
+
+{% block actions %}
+    <a href="/leads/{{ lead.id }}/update/" class="btn btn-warning">
+        <i class="bi bi-pencil"></i> Изменить
+    </a>
+    <a href="/leads/{{ lead.id }}/delete/" class="btn btn-danger">
+        <i class="bi bi-trash"></i> Удалить
+    </a>
+
+    {% if lead.status != 'converted' %}
+    <a href="/leads/{{ lead.id }}/convert/" class="btn btn-success">
+        <i class="bi bi-person-check"></i> Перевести в клиенты
+    </a>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <h4>Информация о потенциальном клиенте</h4>
+        <table class="table">
+            <tr>
+                <th width="200">Ф.И.О.:</th>
+                <td>{{ lead.full_name }}</td>
+            </tr>
+            <tr>
+                <th>Телефон:</th>
+                <td>{{ lead.phone }}</td>
+            </tr>
+            <tr>
+                <th>Email:</th>
+                <td>{{ lead.email }}</td>
+            </tr>
+            <tr>
+                <th>Кампания:</th>
+                <td>
+                    {% if lead.campaign %}
+                    <a href="/campaigns/{{ lead.campaign.id }}/">{{ lead.campaign.name }}</a>
+                    {% else %}
+                    Не указана
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th>Статус:</th>
+                <td>
+                    <span class="badge bg-{% if lead.status == 'new' %}secondary{% elif lead.status == 'contacted' %}info{% elif lead.status == 'qualified' %}warning{% elif lead.status == 'converted' %}success{% else %}danger{% endif %}">
+                        {{ lead.get_status_display }}
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <th>Дата создания:</th>
+                <td>{{ lead.created_at|date:"d.m.Y H:i" }}</td>
+            </tr>
+        </table>
+
+        <div class="mt-4">
+            <a href="/leads/" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Назад к списку
+            </a>
+
+            {% if lead.status != 'converted' %}
+            <a href="/leads/{{ lead.id }}/convert/" class="btn btn-success">
+                <i class="bi bi-person-check"></i> Перевести в клиенты
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

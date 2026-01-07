@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+
+{% block title %}Статистика кампаний - CRM{% endblock %}
+{% block header %}<i class="bi bi-graph-up-arrow"></i> Статистика рекламных кампаний{% endblock %}
+
+{% block actions %}
+<div class="btn-group">
+    <a href="/campaigns/" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> К списку кампаний
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- Фильтр по периоду -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h6 class="mb-0">Период анализа:</h6>
+                <div class="btn-group mt-2">
+                    <a href="?days=7" class="btn btn-outline-primary {% if days == 7 %}active{% endif %}">7 дней</a>
+                    <a href="?days=30" class="btn btn-outline-primary {% if days == 30 %}active{% endif %}">30 дней</a>
+                    <a href="?days=90" class="btn btn-outline-primary {% if days == 90 %}active{% endif %}">90 дней</a>
+                    <a href="?days=365" class="btn btn-outline-primary {% if days == 365 %}active{% endif %}">Год</a>
+                    <a href="?days=1000" class="btn btn-outline-primary {% if days == 1000 %}active{% endif %}">Все время</a>
+                </div>
+            </div>
+            <div class="col-md-4 text-end">
+                <small class="text-muted">
+                    {{ start_date|date:"d.m.Y" }} - {{ end_date|date:"d.m.Y" }}
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Общая статистика -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h6 class="card-title">Всего кампаний</h6>
+                <h2 class="card-text">{{ total_stats.total_campaigns }}</h2>
+                <small>Бюджет: {{ total_stats.total_budget|floatformat:0 }} руб.</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h6 class="card-title">Всего лидов</h6>
+                <h2 class="card-text">{{ total_stats.total_leads }}</h2>
+                <small>Конвертировано: {{ total_stats.total_converted }}</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h6 class="card-title">Контракты</h6>
+                <h2 class="card-text">{{ total_stats.total_contracts }}</h2>
+                <small>Выручка: {{ total_stats.total_revenue|floatformat:0 }} руб.</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body">
+                <h6 class="card-title">ROI</h6>
+                <h2 class="card-text">{{ total_stats.avg_roi|floatformat:1 }}%</h2>
+                <small>Конверсия: {{ total_stats.avg_conversion_rate|floatformat:1 }}%</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Статистика по каналам -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-funnel"></i> Эффективность каналов продвижения</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Канал</th>
+                        <th>Кампаний</th>
+                        <th>Бюджет</th>
+                        <th>Лиды</th>
+                        <th>Контракты</th>
+                        <th>Выручка</th>
+                        <th>Ср. лидов</th>
+                        <th>Конверсия</th>
+                        <th>ROI</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for channel in channel_stats %}
+                    <tr>
+                        <td>
+                            <span class="badge bg-channel-{{ channel.code }}">
+                                {{ channel.name }}
+                            </span>
+                        </td>
+                        <td>{{ channel.stats.total_campaigns }}</td>
+                        <td>{{ channel.stats.total_budget|floatformat:0 }} руб.</td>
+                        <td>{{ channel.stats.total_leads }}</td>
+                        <td>{{ channel.stats.total_contracts }}</td>
+                        <td>{{ channel.stats.total_revenue|floatformat:0 }} руб.</td>
+                        <td>{{ channel.avg_leads|floatformat:1 }}</td>
+                        <td>
+                            <span class="badge {% if channel.avg_conversion > 20 %}bg-success{% elif channel.avg_conversion > 10 %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ channel.avg_conversion|floatformat:1 }}%
+                            </span>
+                        </td>
+                        <td>
+                            {% if channel.roi %}
+                                <span class="badge {% if channel.roi > 150 %}bg-success{% elif channel.roi > 100 %}bg-warning{% else %}bg-danger{% endif %}">
+                                    {{ channel.roi|floatformat:1 }}%
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Детальная статистика по кампаниям -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-bar-chart"></i> Детальная статистика по кампаниям</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Кампания</th>
+                        <th>Канал</th>
+                        <th>Бюджет</th>
+                        <th>Лиды</th>
+                        <th>Статусы лидов</th>
+                        <th>Контракты</th>
+                        <th>Выручка</th>
+                        <th>Клиенты</th>
+                        <th>Конверсия</th>
+                        <th>ROI</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for campaign in campaigns %}
+                    <tr>
+                        <td>
+                            <a href="/campaigns/{{ campaign.campaign.id }}/">{{ campaign.campaign.name|truncatechars:20 }}</a>
+                        </td>
+                        <td>
+                            <span class="badge bg-channel-{{ campaign.campaign.channel }}">
+                                {{ campaign.campaign.get_channel_display|slice:":3" }}
+                            </span>
+                        </td>
+                        <td>{{ campaign.budget|floatformat:0 }} руб.</td>
+                        <td>
+                            <strong>{{ campaign.total_leads }}</strong>
+                            <small class="text-muted d-block">+{{ campaign.recent_leads }} за период</small>
+                        </td>
+                        <td>
+                            <div class="small">
+                                <span class="badge bg-secondary">{{ campaign.new_leads }} н</span>
+                                <span class="badge bg-info">{{ campaign.contacted_leads }} с</span>
+                                <span class="badge bg-warning">{{ campaign.qualified_leads }} к</span>
+                                <span class="badge bg-success">{{ campaign.converted_leads }} в</span>
+                                <span class="badge bg-danger">{{ campaign.lost_leads }} п</span>
+                            </div>
+                        </td>
+                        <td>
+                            {{ campaign.total_contracts }}
+                            <small class="text-muted d-block">+{{ campaign.recent_contracts }} новых</small>
+                        </td>
+                        <td>
+                            <strong>{{ campaign.contract_amount_sum|floatformat:0 }} руб.</strong>
+                            <small class="text-muted d-block">+{{ campaign.recent_revenue|floatformat:0 }} за период</small>
+                        </td>
+                        <td>
+                            {{ campaign.total_clients }}
+                            <small class="text-muted d-block">{{ campaign.active_clients }} активных</small>
+                        </td>
+                        <td>
+                            <span class="badge {% if campaign.conversion_rate > 20 %}bg-success{% elif campaign.conversion_rate > 10 %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ campaign.conversion_rate|floatformat:1 }}%
+                            </span>
+                        </td>
+                        <td>
+                            {% if campaign.budget > 0 and campaign.roi_calculation %}
+                            <span class="badge {% if campaign.roi_calculation > 150 %}bg-success{% elif campaign.roi_calculation > 100 %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ campaign.roi_calculation|floatformat:1 }}%
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Топ кампаний -->
+<div class="row">
+    <!-- Топ по лидам -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-person-plus"></i> Топ-5 кампаний по количеству лидов</h6>
+            </div>
+            <div class="card-body">
+                {% for campaign in top_campaigns.by_leads %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <a href="/campaigns/{{ campaign.campaign.id }}/">{{ campaign.campaign.name|truncatechars:25 }}</a>
+                        <small class="text-muted d-block">{{ campaign.campaign.get_channel_display }}</small>
+                    </div>
+                    <div class="text-end">
+                        <strong>{{ campaign.total_leads }} лидов</strong>
+                        <small class="text-muted d-block">{{ campaign.conversion_rate|floatformat:1 }}% конверсия</small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+</div>
+        </div>
+
+    <!-- Топ по ROI -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-currency-dollar"></i> Топ-5 кампаний по ROI</h6>
+            </div>
+            <div class="card-body">
+                {% for campaign in top_campaigns.by_roi %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <a href="/campaigns/{{ campaign.campaign.id }}/">{{ campaign.campaign.name|truncatechars:25 }}</a>
+                        <small class="text-muted d-block">Бюджет: {{ campaign.budget|floatformat:0 }} руб.</small>
+                    </div>
+                    <div class="text-end">
+                        <strong class="{% if campaign.roi_calculation > 100 %}text-success{% elif campaign.roi_calculation > 0 %}text-warning{% else %}text-danger{% endif %}">
+                            {{ campaign.roi_calculation|floatformat:1 }}%
+                        </strong>
+                        <small class="text-muted d-block">{{ campaign.contract_amount_sum|floatformat:0 }} руб. выручки</small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Легенда метрик -->
+<div class="card">
+    <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-info-circle"></i> Легенда метрик</h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Статусы лидов:</h6>
+                <p class="mb-1"><span class="badge bg-secondary">н</span> - Новый</p>
+                <p class="mb-1"><span class="badge bg-info">с</span> - Связались</p>
+                <p class="mb-1"><span class="badge bg-warning">к</span> - Квалифицирован</p>
+                <p class="mb-1"><span class="badge bg-success">в</span> - Конвертирован в клиента</p>
+                <p class="mb-1"><span class="badge bg-danger">п</span> - Потерян</p>
+            </div>
+            <div class="col-md-6">
+                <h6>Оценка эффективности:</h6>
+                <p class="mb-1"><span class="badge bg-success">>20%</span> - Отличная конверсия</p>
+                <p class="mb-1"><span class="badge bg-warning">10-20%</span> - Хорошая конверсия</p>
+                <p class="mb-1"><span class="badge bg-danger"><10%</span> - Низкая конверсия</p>
+                <p class="mb-1"><span class="badge bg-success">>150%</span> - Высокий ROI</p>
+                <p class="mb-1"><span class="badge bg-warning">100-150%</span> - Средний ROI</p>
+                <p class="mb-1"><span class="badge bg-danger"><100%</span> - Низкий ROI</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-channel-social { background-color: #6f42c1 !important; }
+.bg-channel-email { background-color: #fd7e14 !important; }
+.bg-channel-seo { background-color: #20c997 !important; }
+.bg-channel-context { background-color: #0d6efd !important; }
+.bg-channel-offline { background-color: #6610f2 !important; }
+</style>
+{% endblock %}

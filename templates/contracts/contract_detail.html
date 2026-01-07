@@ -1,0 +1,64 @@
+@'
+{% extends "base.html" %}
+
+{% block title %}{{ contract.name }} - CRM{% endblock %}
+{% block header %}{{ contract.name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <h4>Информация о контракте</h4>
+        <table class="table">
+            <tr>
+                <th width="200">Название:</th>
+                <td>{{ contract.name }}</td>
+            </tr>
+            <tr>
+                <th>Услуга:</th>
+                <td>{{ contract.service.name }}</td>
+            </tr>
+            <tr>
+                <th>Клиент:</th>
+                <td><a href="/leads/{{ contract.lead.id }}/">{{ contract.lead.full_name }}</a></td>
+            </tr>
+            <tr>
+                <th>Документ:</th>
+                <td>
+                    {% if contract.document %}
+                    <a href="{{ contract.document.url }}" class="btn btn-sm btn-info">Скачать</a>
+                    {% else %}
+                    Не загружен
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th>Дата заключения:</th>
+                <td>{{ contract.sign_date|date:"d.m.Y" }}</td>
+            </tr>
+            <tr>
+                <th>Дата начала:</th>
+                <td>{{ contract.start_date|date:"d.m.Y" }}</td>
+            </tr>
+            <tr>
+                <th>Дата окончания:</th>
+                <td>{{ contract.end_date|date:"d.m.Y" }}</td>
+            </tr>
+            <tr>
+                <th>Сумма:</th>
+                <td>{{ contract.amount }} руб.</td>
+            </tr>
+            <tr>
+                <th>Дата создания:</th>
+                <td>{{ contract.created_at|date:"d.m.Y H:i" }}</td>
+            </tr>
+        </table>
+
+        <div class="mt-4">
+            <a href="/contracts/" class="btn btn-secondary">Назад к списку</a>
+            <a href="/contracts/{{ contract.id }}/update/" class="btn btn-warning">Изменить</a>
+            <a href="/contracts/{{ contract.id }}/delete/" class="btn btn-danger">Удалить</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+'@ | Out-File -FilePath templates\contracts\contract_detail.html -Encoding UTF8

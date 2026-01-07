@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Услуги - CRM{% endblock %}
+{% block header %}Услуги{% endblock %}
+
+{% block actions %}
+    <a href="/services/create/" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Добавить услугу
+    </a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        {% if services %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Описание</th>
+                        <th>Стоимость</th>
+                        <th>Кампании</th>
+                        <th>Контракты</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for service in services %}
+                    <tr>
+                        <td>
+                            <a href="/services/{{ service.id }}/">
+                                <strong>{{ service.name }}</strong>
+                            </a>
+                        </td>
+                        <td>{{ service.description|truncatechars:100 }}</td>
+                        <td>{{ service.price|floatformat:2 }} руб.</td>
+                        <td>
+                            <span class="badge bg-info">{{ service.campaigns.count }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-success">{{ service.contracts.count }}</span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="/services/{{ service.id }}/" class="btn btn-outline-info" title="Просмотр">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="/services/{{ service.id }}/update/" class="btn btn-outline-warning" title="Изменить">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="/services/{{ service.id }}/delete/" class="btn btn-outline-danger" title="Удалить">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <h5>Услуги не найдены</h5>
+            <p>Начните с добавления первой услуги.</p>
+            <a href="/services/create/" class="btn btn-primary">Добавить услугу</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

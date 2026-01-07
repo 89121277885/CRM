@@ -1,0 +1,50 @@
+@'
+{% extends "base.html" %}
+
+{% block title %}{{ campaign.name }} - CRM{% endblock %}
+{% block header %}{{ campaign.name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <h4>Информация о рекламной кампании</h4>
+        <table class="table">
+            <tr>
+                <th width="200">Название:</th>
+                <td>{{ campaign.name }}</td>
+            </tr>
+            <tr>
+                <th>Услуга:</th>
+                <td>{{ campaign.service.name }}</td>
+            </tr>
+            <tr>
+                <th>Канал продвижения:</th>
+                <td>{{ campaign.get_channel_display }}</td>
+            </tr>
+            <tr>
+                <th>Бюджет:</th>
+                <td>{{ campaign.budget }} руб.</td>
+            </tr>
+            <tr>
+                <th>Дата начала:</th>
+                <td>{{ campaign.start_date|date:"d.m.Y" }}</td>
+            </tr>
+            <tr>
+                <th>Дата окончания:</th>
+                <td>{{ campaign.end_date|date:"d.m.Y" }}</td>
+            </tr>
+            <tr>
+                <th>Дата создания:</th>
+                <td>{{ campaign.created_at|date:"d.m.Y H:i" }}</td>
+            </tr>
+        </table>
+
+        <h5>Привлеченные лиды: {{ campaign.leads.count }}</h5>
+
+        <a href="/campaigns/" class="btn btn-secondary">Назад к списку</a>
+        <a href="/campaigns/{{ campaign.id }}/update/" class="btn btn-warning">Изменить</a>
+        <a href="/campaigns/{{ campaign.id }}/delete/" class="btn btn-danger">Удалить</a>
+    </div>
+</div>
+{% endblock %}
+'@ | Out-File -FilePath templates\campaigns\campaign_detail.html -Encoding UTF8

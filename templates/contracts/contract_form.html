@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}Изменить контракт{% else %}Создать контракт{% endif %} - CRM{% endblock %}
+{% block header %}{% if form.instance.pk %}Изменить контракт{% else %}Создать контракт{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Название контракта *</label>
+                <input type="text" name="name" class="form-control" value="{{ form.name.value|default:'' }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Услуга *</label>
+                <select name="service" class="form-select" required>
+                    <option value="">Выберите услугу</option>
+                    {% for service in services %}
+                    <option value="{{ service.id }}"
+                            {% if form.service.value|stringformat:"s" == service.id|stringformat:"s" or form.service.initial.id == service.id %}selected{% endif %}>
+                        {{ service.name }} - {{ service.price }} руб.
+                    </option>
+                    {% empty %}
+                    <option value="">Нет доступных услуг</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Клиент (лид) *</label>
+                <select name="lead" class="form-select" required id="lead-select">
+                    <option value="">Выберите клиента</option>
+                    {% for lead in leads %}
+                    <option value="{{ lead.id }}"
+                            {% if form.lead.value|stringformat:"s" == lead.id|stringformat:"s" or form.lead.initial.id == lead.id %}selected{% endif %}>
+                        {{ lead.full_name }} ({{ lead.email }}) - {{ lead.get_status_display }}
+                    </option>
+                    {% empty %}
+                    <option value="">Нет доступных лидов</option>
+                    {% endfor %}
+                </select>
+                <small class="form-text text-muted">
+                    Показываются только лиды без существующих контрактов
+                </small>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Документ</label>
+                <input type="file" name="document" class="form-control">
+                {% if form.instance.document %}
+                <small>Текущий файл: <a href="{{ form.instance.document.url }}">{{ form.instance.document.name }}</a></small>
+                {% endif %}
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Дата заключения *</label>
+                    <input type="date" name="sign_date" class="form-control"
+                           value="{{ form.sign_date.value|date:'Y-m-d'|default:'' }}" required>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Дата начала *</label>
+                    <input type="date" name="start_date" class="form-control"
+                           value="{{ form.start_date.value|date:'Y-m-d'|default:'' }}" required>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Дата окончания *</label>
+                    <input type="date" name="end_date" class="form-control"
+                           value="{{ form.end_date.value|date:'Y-m-d'|default:'' }}" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Сумма *</label>
+                <input type="number" name="amount" class="form-control" step="0.01" min="0"
+                       value="{{ form.amount.value|default:'' }}" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="submit-btn">
+                {% if form.instance.pk %}Сохранить{% else %}Создать{% endif %}
+            </button>
+            <a href="/contracts/" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const leadSelect = document.getElementById('lead-select');
+    const submitBtn = document.getElementById('submit-btn');
+
+    // Проверяем наличие доступных лидов
+    if (leadSelect.options.length <= 1) { // только опция "Выберите клиента"
+        leadSelect.disabled = true;
+        submitBtn.disabled = true;
+        alert('Нет доступных лидов для создания контракта. Все лиды уже имеют контракты.');
+    }
+});
+</script>
+{% endblock %}

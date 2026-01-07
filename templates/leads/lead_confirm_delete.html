@@ -1,0 +1,28 @@
+@'
+{% extends "base.html" %}
+
+{% block title %}Удалить лида - CRM{% endblock %}
+{% block header %}Удаление лида{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <h4>Вы уверены, что хотите удалить лида?</h4>
+        <div class="alert alert-danger">
+            <p><strong>{{ lead.full_name }}</strong></p>
+            <p>Телефон: {{ lead.phone }}</p>
+            <p>Email: {{ lead.email }}</p>
+            <p>Статус: {{ lead.get_status_display }}</p>
+        </div>
+
+        <p class="text-danger"><strong>Внимание!</strong> Это действие нельзя отменить.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Да, удалить</button>
+            <a href="/leads/{{ lead.id }}/" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+'@ | Out-File -FilePath templates\leads\lead_confirm_delete.html -Encoding UTF8

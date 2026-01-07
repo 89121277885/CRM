@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Активные клиенты - CRM{% endblock %}
+{% block header %}Активные клиенты{% endblock %}
+
+{% block actions %}
+    <a href="/clients/create/" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Добавить клиента
+    </a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        {% if clients %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Клиент</th>
+                        <th>Контракт</th>
+                        <th>Статус</th>
+                        <th>Сумма</th>
+                        <th>Дата создания</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for client in clients %}
+                    <tr>
+                        <td>
+                            <a href="/clients/{{ client.id }}/">
+                                <strong>{{ client.lead.full_name }}</strong>
+                            </a>
+                            <div class="small text-muted">
+                                {{ client.lead.phone }} | {{ client.lead.email }}
+                            </div>
+                        </td>
+                        <td>
+                            <a href="/contracts/{{ client.contract.id }}/">{{ client.contract.name }}</a>
+                            <div class="small text-muted">
+                                {{ client.contract.service.name }}
+                            </div>
+                        </td>
+                        <td>
+                            {% if client.status == 'active' %}
+                                <span class="badge bg-success">Активный</span>
+                            {% elif client.status == 'inactive' %}
+                                <span class="badge bg-secondary">Неактивный</span>
+                            {% elif client.status == 'suspended' %}
+                                <span class="badge bg-warning">Приостановлен</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ client.contract.amount|floatformat:2 }} руб.</td>
+                        <td>{{ client.created_at|date:"d.m.Y" }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="/clients/{{ client.id }}/" class="btn btn-outline-info" title="Просмотр">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="/clients/{{ client.id }}/update/" class="btn btn-outline-warning" title="Изменить">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="/clients/{{ client.id }}/delete/" class="btn btn-outline-danger" title="Удалить">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Легенда статусов клиентов -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-info-circle"></i> Легенда статусов клиентов</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <p class="mb-1"><span class="badge bg-success me-2">Активный</span> - действующий клиент</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="mb-1"><span class="badge bg-secondary me-2">Неактивный</span> - неактивный клиент</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="mb-1"><span class="badge bg-warning me-2">Приостановлен</span> - временно приостановлен</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <h5>Активные клиенты не найдены</h5>
+            <p>Начните с добавления первого клиента.</p>
+            <a href="/clients/create/" class="btn btn-primary">Добавить клиента</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
